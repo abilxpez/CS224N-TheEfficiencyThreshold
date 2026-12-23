@@ -4,24 +4,24 @@ This Stanford CS224N project compares in-context learning (ICL) with LoRA fine-t
 
 ## Code samples
 
-- [Dataset adapter](src/adapters/financial_phrasebank.py) converts Financial PhraseBank rows into a shared example format with stable IDs and text labels.
-- [Few-shot split engine](src/splits.py) builds deterministic, nested subsets with optional label stratification so larger subsets can reuse the examples in smaller ones.
-- [ICL benchmark](icl_execution.py) builds few-shot prompts, scores model responses, and logs accuracy, latency, and token usage.
+- [ICL benchmark](icl_execution.py) loads benchmark data from Hugging Face, builds few-shot prompts, and logs accuracy, latency, and token usage.
+- [GSM8K ICL evaluation](gsm8k_icl_cot.py) builds chain-of-thought prompts and scores extracted numeric answers.
 - [LoRA benchmark](lora_execution.py) trains low-rank adapters and records training time, evaluation accuracy, latency, and GPU memory use.
+- [Prompt scaling analysis](plotting/export_icl_prompt_scaling_csv.py) summarizes how prompt length and truncation vary with the number of examples.
 - [Results visualization](plotting/plot_results_summary_two_row_median.py) reads saved benchmark records and plots median accuracy and latency by model size and example count.
 
-## Demo the few-shot split engine
+## Run the ICL benchmark
 
-From the `abi_lopez/` directory, run the [split smoke tests](tests/test_splits.py) with Python 3.
+From the `abi_lopez/` directory, run this with an authenticated Modal CLI and a Modal secret named `hf-token` containing an `HF_TOKEN` with access to the configured Hugging Face models.
 
 ```sh
-python3 -m tests.test_splits
+modal run icl_execution.py
 ```
 
-The tests use synthetic examples to check split sizes, nesting, and class allocation. Expect 12 `[PASS]` lines followed by `All tests passed.`
+The runner starts a B200 GPU job on Modal. The current configuration loads RAFT's ADE Corpus from Hugging Face and evaluates Llama 3 and Qwen3 models at example budgets of 16, 32, 64, 128, and 256. It prints benchmark progress and saves a JSONL checkpoint and per-model PDF reports in the `icl/` directory of the `reft-reports` Modal volume.
 
-To see what the full pipeline writes, open the [16-example Financial PhraseBank split](splits_out/financial_phrasebank/N16_seed0.jsonl) and its [manifest](splits_out/financial_phrasebank/manifest.json).
+For an example of the output, see the [checked-in ICL results](final_results/icl_results.jsonl).
 
 ## Detailed workflows
 
-See the [original README](README_SPLITS.md) for split generation, dataset configuration, and the Google Cloud Storage workflow. The [split-generation entry point](scripts/make_splits/make_splits.py) defines the current command-line options.
+See the [original README](README_SPLITS.md) for the standalone split-generation workflow, dataset configuration, and Google Cloud Storage uploads. The [split-generation entry point](scripts/make_splits/make_splits.py) defines its command-line options.
