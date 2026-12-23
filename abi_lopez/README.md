@@ -10,15 +10,17 @@ This Stanford CS224N project compares in-context learning (ICL) with LoRA fine-t
 - [LoRA benchmark](lora_execution.py) trains low-rank adapters and records training time, evaluation accuracy, latency, and GPU memory use.
 - [Results visualization](plotting/plot_results_summary_two_row_median.py) reads saved benchmark records and plots median accuracy and latency by model size and example count.
 
-## Run the demo
+## Demo the few-shot split engine
 
-From this directory, run the existing plotting script with Python 3 and Matplotlib installed.
+From the `abi_lopez/` directory, run the [split smoke tests](tests/test_splits.py) with Python 3.
 
 ```sh
-python3 plotting/plot_results_summary_two_row_median.py
+python3 -m tests.test_splits
 ```
 
-The script reads the checked-in benchmark results, regenerates the [two-page PDF report](final_results/pdfs/results_summary_two_row_median.pdf), and prints its path. The report compares ICL and LoRA accuracy and inference latency across five benchmarks. The demo runs locally on a CPU.
+The tests use synthetic examples to check split sizes, nesting, and class allocation. Expect 12 `[PASS]` lines followed by `All tests passed.`
+
+To see what the full pipeline writes, open the [16-example Financial PhraseBank split](splits_out/financial_phrasebank/N16_seed0.jsonl) and its [manifest](splits_out/financial_phrasebank/manifest.json).
 
 ## Detailed workflows
 
